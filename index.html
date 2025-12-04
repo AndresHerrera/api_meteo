@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Consulta del Tiempo - Open-Meteo</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🌤️ Consulta del Tiempo</h1>
+            <p class="subtitle">Datos meteorológicos en tiempo real</p>
+        </header>
+
+        <div class="input-section">
+            <div class="input-group">
+                <label for="latitude">Latitud:</label>
+                <input type="number" id="latitude" step="any" placeholder="Ej: 52.52" value="3.4516">
+            </div>
+            <div class="input-group">
+                <label for="longitude">Longitud:</label>
+                <input type="number" id="longitude" step="any" placeholder="Ej: 13.41" value="-76.5320">
+            </div>
+            <div class="input-group">
+                <label for="timezone">Zona Horaria:</label>
+                <select id="timezone">
+                    <option value="auto">Automática (local)</option>
+                    <optgroup label="UTC">
+                        <option value="UTC">UTC (UTC+0)</option>
+                    </optgroup>
+                    <optgroup label="América">
+                        <option value="America/Los_Angeles">Los Ángeles (UTC-8/-7)</option>
+                        <option value="America/Denver">Denver (UTC-7/-6)</option>
+                        <option value="America/Chicago">Chicago (UTC-6/-5)</option>
+                        <option value="America/New_York">Nueva York (UTC-5/-4)</option>
+                        <option value="America/Mexico_City">Ciudad de México (UTC-6/-5)</option>
+                        <option value="America/Bogota">Bogotá (UTC-5)</option>
+                        <option value="America/Lima">Lima (UTC-5)</option>
+                        <option value="America/Santiago">Santiago (UTC-3/-4)</option>
+                        <option value="America/Buenos_Aires">Buenos Aires (UTC-3)</option>
+                        <option value="America/Sao_Paulo">São Paulo (UTC-3/-2)</option>
+                    </optgroup>
+                    <optgroup label="Europa">
+                        <option value="Europe/London">Londres (UTC+0/+1)</option>
+                        <option value="Europe/Paris">París (UTC+1/+2)</option>
+                        <option value="Europe/Berlin">Berlín (UTC+1/+2)</option>
+                        <option value="Europe/Madrid">Madrid (UTC+1/+2)</option>
+                        <option value="Europe/Rome">Roma (UTC+1/+2)</option>
+                        <option value="Europe/Amsterdam">Ámsterdam (UTC+1/+2)</option>
+                        <option value="Europe/Athens">Atenas (UTC+2/+3)</option>
+                        <option value="Europe/Moscow">Moscú (UTC+3)</option>
+                    </optgroup>
+                    <optgroup label="África">
+                        <option value="Africa/Cairo">El Cairo (UTC+2)</option>
+                        <option value="Africa/Johannesburg">Johannesburgo (UTC+2)</option>
+                        <option value="Africa/Lagos">Lagos (UTC+1)</option>
+                    </optgroup>
+                    <optgroup label="Asia">
+                        <option value="Asia/Dubai">Dubái (UTC+4)</option>
+                        <option value="Asia/Karachi">Karachi (UTC+5)</option>
+                        <option value="Asia/Kolkata">Kolkata (UTC+5:30)</option>
+                        <option value="Asia/Bangkok">Bangkok (UTC+7)</option>
+                        <option value="Asia/Shanghai">Shanghái (UTC+8)</option>
+                        <option value="Asia/Hong_Kong">Hong Kong (UTC+8)</option>
+                        <option value="Asia/Tokyo">Tokio (UTC+9)</option>
+                        <option value="Asia/Seoul">Seúl (UTC+9)</option>
+                    </optgroup>
+                    <optgroup label="Oceanía">
+                        <option value="Australia/Sydney">Sídney (UTC+10/+11)</option>
+                        <option value="Australia/Melbourne">Melbourne (UTC+10/+11)</option>
+                        <option value="Pacific/Auckland">Auckland (UTC+12/+13)</option>
+                    </optgroup>
+                </select>
+            </div>
+            <button id="consultarBtn" onclick="consultarTiempo()">Consultar</button>
+        </div>
+
+        <div id="loading" class="loading hidden">
+            <p>Cargando datos...</p>
+        </div>
+
+        <div id="error" class="error hidden"></div>
+
+        <div id="resultados" class="resultados hidden">
+            <h2>Datos Actuales</h2>
+            <div class="weather-grid">
+                <div class="weather-card">
+                    <div class="weather-icon">🌡️</div>
+                    <div class="weather-label">Temperatura</div>
+                    <div class="weather-value" id="temperatura">--</div>
+                    <div class="weather-unit">°C</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="weather-icon">💧</div>
+                    <div class="weather-label">Humedad Relativa</div>
+                    <div class="weather-value" id="humedad">--</div>
+                    <div class="weather-unit">%</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="weather-icon">🌧️</div>
+                    <div class="weather-label">Precipitación</div>
+                    <div class="weather-value" id="precipitacion">--</div>
+                    <div class="weather-unit">mm</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="weather-icon">☔</div>
+                    <div class="weather-label">Probabilidad de Precipitación</div>
+                    <div class="weather-value" id="probabilidad-precipitacion">--</div>
+                    <div class="weather-unit">%</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="weather-icon">🌱</div>
+                    <div class="weather-label">Evapotranspiración</div>
+                    <div class="weather-value" id="evapotranspiracion">--</div>
+                    <div class="weather-unit">mm</div>
+                </div>
+
+                <div class="weather-card">
+                    <div class="weather-icon">💨</div>
+                    <div class="weather-label">Velocidad del Viento</div>
+                    <div class="weather-value" id="velocidad-viento">--</div>
+                    <div class="weather-unit">km/h</div>
+                </div>
+            </div>
+
+            <div class="timestamp">
+                <p>Última actualización: <span id="timestamp">--</span></p>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
+
